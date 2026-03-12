@@ -1,0 +1,76 @@
+# "hippo", "turtle", "giraffe", "frog", "rabbit", "rhinoceros"
+# "wolf", "dog", "cat", "lion", "bear", "camel", "bull"
+seed: 8888
+text_prompt: ["giraffe", "frog", "turtle"]   # 
+desc_prompt: "a {} toy sitting on the ground, a 3d rendering"
+style_object: "teddy-bear"
+gpu: 0
+background: [1.,1.,1.]
+# Mesh
+mesh: ./meshes/teddy-bear1.obj
+retriangulate: 0
+# Render settings
+bsdf: diffuse
+#Hyper-parameters ("Test" is just for temporary testing)
+#[SDS, ActvnReplace]
+score: SDS 
+
+#parameter used solely for the purpose of getting figures
+log: false
+lr_jac: 0.0025
+lr_lap: 2.0e-5 # 2.0e-5
+epochs: 2500 # 2500
+epochs_jac: 1000
+epochs_lap: 0
+guidance_scale: 100.0
+image_weight: 100.0
+regularize_jacobians_weight: 0 # 50000
+batch_size: 8
+shared_score_shift: 2   # higher value induces higher fidelity, set 0 for no shift
+shared_score_scale: 0.8 # higher value induces higher, set 1 for no rescale    
+#iteration for gradient accumulation
+accum_iter: 2
+train_res: 512
+resize_method: cubic
+# Camera parameters
+fov_min: 30.0
+fov_max: 90.0
+dist_min: 2.5
+dist_max: 3.5
+dist_fixed: 2.0
+light_power: 3.0
+elev_alpha: 1.0
+elev_beta: 5.0 
+elev_max: 60.0
+azim_min: 0.0
+azim_max: 360.0
+aug_loc: 0
+aug_light: 1
+aug_bkg: 0
+adapt_dist: 1
+
+log_interval: 5
+log_interval_im: 50
+log_elev: 30.0
+log_fov: 60.0
+log_dist: 3.0
+log_res: 512
+log_light_power: 3.0
+#if true, save mesh obj everytime we save the image
+log_mesh: true
+
+#diffusion
+#["M", "L", "XL"]
+#**always turn cpu_offload off for training dreambooth
+#turn on cpu_offload during inference to fit memory
+model_size: XL
+dtype: float16
+cpu_offload: false
+modified_cfg: false
+
+output_path: ./outputs
+#argmuments used for ActvnReplace (blending)
+#this can either be a list of floats or just floats
+attn_ctrl_alphas: [0.8, 0.2]
+kv_injection_layers: [14, 22]  # [18, 22]
+

@@ -8,8 +8,7 @@ from loop import loop
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--version', type=str, default='v4')
-    parser.add_argument('--config', help='Path to config file', type=str, default='./base_config.yml')
+    parser.add_argument('--config', help='Path to config file', type=str, default='./configs/base_config.yml')
     parser.add_argument('--output_path', help='Output directory (will be created)', type=str, default=argparse.SUPPRESS)
     parser.add_argument('--gpu', help='GPU index', type=int, default=argparse.SUPPRESS)
     parser.add_argument('--seed', help='Random seed', type=int, default=argparse.SUPPRESS)
@@ -27,12 +26,6 @@ def main():
     parser.add_argument('--retriangulate', help='Use isotropic remeshing', type=int, default=argparse.SUPPRESS, choices=[0, 1])
     parser.add_argument('--texture', help='Path to texture', type=str, default=argparse.SUPPRESS)
 
-    # Locality => this capability is to be announced
-    parser.add_argument('--local_weight', help='Enables local weighting for vertices', action='store_true', default=argparse.SUPPRESS)
-    parser.add_argument('--no-local_weight', help='Enables local weighting for vertices', action='store_false', default=argparse.SUPPRESS, dest='local_weight')
-    parser.add_argument('--target_vertice', type=str, help='Enables local weighting for vertices', default=argparse.SUPPRESS, nargs='+')
-    parser.add_argument('--local_def', help='Enables local deformation', type=int, default=0, choices=[0, 1])
-
     # Render settings
     parser.add_argument('--bsdf', help='Render technique', type=str, default=argparse.SUPPRESS, choices=['diffuse', 'pbr'])
 
@@ -41,8 +34,6 @@ def main():
     parser.add_argument('--epochs', help='Number of optimization steps', type=int, default=argparse.SUPPRESS)
     parser.add_argument('--epochs_jac', help='Number of optimization steps', type=int, default=argparse.SUPPRESS)
     parser.add_argument('--epochs_lap', help='Number of optimization steps', type=int, default=argparse.SUPPRESS)
-    parser.add_argument('--regularize_jacobians_weight', help='Weight for jacobian regularization', type=float, default=argparse.SUPPRESS)
-    parser.add_argument('--regularize_jacobians_local_weight', help='Weight for local jacobian regularization', type=float, default=argparse.SUPPRESS)
     parser.add_argument('--batch_size', help='Number of images rendered at the same time', type=int, default=argparse.SUPPRESS)
     parser.add_argument('--accum_iter', help='Number of images rendered at the same time', type=int, default=argparse.SUPPRESS)
     parser.add_argument('--resize_method', help='Image downsampling/upsampling method', type=str, default=argparse.SUPPRESS, choices=['cubic', 'linear', 'lanczos2', 'lanczos3'])
@@ -87,18 +78,6 @@ def main():
     parser.add_argument('--semantic', type=int, default=argparse.SUPPRESS)
 
     args = parser.parse_args()
-    if(args.version == 'mesh_up'):
-        from loop import loop
-    elif(args.version == 'v3'):
-        from loop_style_align_v3 import loop
-    elif(args.version == 'v4'):
-        from loop_style_align_v4 import loop
-    elif(args.version == 'video'):
-        from loop_style_align_v4_video import loop
-    elif args.version == 'ablation':
-        from loop_ablation import loop
-    else:
-        raise Exception("wrong version")
         
     if args.config is not None:
         with open(args.config, 'r') as f:

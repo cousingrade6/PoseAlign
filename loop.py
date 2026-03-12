@@ -30,7 +30,7 @@ from utilities.helpers import create_scene
 from utilities.camera import CameraBatch, get_camera_params
 from utilities.resize_right import resize, cubic
 from guidance.deepfloyd_sa import DeepFloydGuidance
-from guidance import sa_dfhandler_v2 as sa_handler
+from guidance import sa_dfhandler
 
 ################################################################################    
 glctx = dr.RasterizeCudaContext()
@@ -142,14 +142,13 @@ class Deformer:
         self.clip_model, _ = clip.load("ViT-B/32", device=self.device)
         self.guidance = DeepFloydGuidance(guidance_scale=self.cfg.guidance_scale)      
         self.src_prompt = self.cfg.desc_prompt.format(self.cfg.style_object)  
-        # self.text_prompt = [f"{p} {self.cfg.desc_prompt}" for p in self.cfg.text_prompt] 
         self.text_prompt = [self.cfg.desc_prompt.format(p) for p in self.cfg.text_prompt] 
         
         self.text_embeds = None
         self.encode_text()
         
-        self.handler = sa_handler.Handler(self.guidance.pipe)
-        sa_args = sa_handler.StyleAlignedArgs(
+        self.handler = sa_dfhandler.Handler(self.guidance.pipe)
+        sa_args = sa_dfhandler.StyleAlignedArgs(
             share_group_norm=True, share_layer_norm=True, share_attention=True,
             adain_queries=True, adain_keys=False, adain_values=False,
             shared_score_shift=np.log(self.cfg.shared_score_shift), 
@@ -241,19 +240,6 @@ class Deformer:
         clip_loss = -CosineSimilarity()(norm_image_embeds, self.clip_text_embeds)
         clip_loss = clip_loss.reshape(self.n_prompts, -1).mean(dim=1)
         return clip_loss
-    
-    def compute_vertex_density_penalty(self, vertices, k=5, threshold=0.05):
-        """基于K近邻距离的顶点密度惩罚（抑制自相交）"""        
-        # 快速近似计算（无需精确碰撞检测）
-        dist_matrix = torch.cdist(vertices, vertices)
-        topk_dist = torch.topk(dist_matrix, k=k+1, largest=False, dim=1).values  # [n, k+1]
-        avg_dist = topk_dist[:, 1:].mean(dim=1)  # 排除自身距离
-        
-        # 惩罚距离过近的顶点
-        penalty = torch.where(avg_dist < threshold, 
-                            (threshold - avg_dist) / threshold, 
-                            torch.zeros_like(avg_dist))
-        return penalty.mean()     
     
     def jacobian_opt_loop(self):
         total_epochs = self.cfg.epochs_jac 
@@ -473,12 +459,6 @@ class Deformer:
             train_r = torch.cat(renderings)
             
             for _ in range(self.cfg.accum_iter):
-                # rt = self.guidance.train_step_v3(
-                #     train_r, 
-                #     self.text_embeds, 
-                #     self.n_prompts + 1,
-                # )
-                # total_loss = rt["loss_sds"]
                 
                 total_loss = self.compute_clip_loss(train_r)
 
