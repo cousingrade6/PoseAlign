@@ -135,6 +135,72 @@
   </div>
 </section>
 
+<section class="hero is-small">
+  <div class="hero-body">
+    <div class="container is-max-desktop">
+      <h2 class="title is-3">Method</h2>
+      <div class="content has-text-justified">
+        <p>
+          We decompose the mesh deformation process into two stages: Global Pose Scaling and Local Detail Sculpting. The first stage optimizes the Laplacians to generate a deformed mesh via Poisson solver, followed by differentiable rendering to produce rendered images. These images are then evaluated against the text prompt using the CLIP loss. The second stage leverages the Jacobians to further optimize the fine details of the deformed mesh from Stage I. Using the Poisson solver and differentiable rendering again, the updated mesh is supervised by the Pose-Align SDS loss, with the attention sharing mechanism incorporated to ensure coherent geometric and textural details.
+        </p>
+      </div>
+      <img id="overview" width="100%" src="./static/images/method.png">
+    </div>
+  </div>
+</section>
+
+
+<section class="hero is-small">
+  <div class="hero-body">
+    <div class="container is-max-desktop">
+      <h2 class="title is-3">Results Gallery of PoseAlign</h2>
+      <img id="overview" width="100%" src="./static/images/gallery.png">
+    </div>
+  </div>
+</section>
+
+<section class="hero is-small">
+  <div class="hero-body">
+    <div class="container is-max-desktop">
+      <h2 class="title is-3">Additional Applications</h2>
+      <h2 class="title is-5">Image-guided deformation and drag-based deformation</h2>
+      <img id="overview" width="100%" src="./static/images/extensions.png">
+    </div>
+  </div>
+</section>
+
+
+<section class="section hero is-light">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered has-text-centered">
+        <video autoplay controls loop height="80%" preload="metadata">
+          <source src="static/videos/video.mp4" type="video/mp4">
+        </video>
+    </div>
+  </div>
+</section>
+
+
+<section class="section" id="BibTeX">
+  <div class="container is-max-desktop content">
+    <h2 class="title">BibTeX</h2>
+<!-- <pre><code>@misc{wang2026posealign,
+  title={PoseAlign: Sculpting Pose-Consistent Meshes via Text-Guided Deformations}, 
+  author={Shijin Wang and Zichong Chen and Yang Zhou and Hui Huang},
+  year={2026},
+  eprint={},
+  archivePrefix={arXiv},
+  primaryClass={cs.CV},
+  url={}, 
+}</code></pre> -->
+  <pre><code>
+
+
+    
+  </code></pre>
+  </div>
+</section>
+
 
 </body>
 </html>
